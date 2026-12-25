@@ -11,6 +11,7 @@ export const CHATBOT_COPY = {
     clearLabel: "Clear",
     micAria: "Voice input preview (demo only)",
     sendAria: "Send message",
+    langGroupAria: "Chatbot language selector",
     inputPlaceholder: "Ask about schemes or forms...",
     demoBanner:
       "UI Demonstration only — responses are predefined previews. No live AI or speech API is connected.",
@@ -22,6 +23,10 @@ export const CHATBOT_COPY = {
     suggestedLabel: "Suggested questions",
     typingLabel: "CivicAssist AI is typing",
     demoTag: "Demo Response",
+    errorTag: "Error",
+    errorMessage:
+      "Sorry, I couldn't prepare a response right now. Please try again.",
+    retryLabel: "Retry",
     userTag: "You",
     assistantTag: "CivicAssist AI",
     suggestions: [
@@ -73,6 +78,7 @@ export const CHATBOT_COPY = {
     clearLabel: "క్లియర్",
     micAria: "వాయిస్ ఇన్‌పుట్ ప్రివ్యూ (డెమో మాత్రమే)",
     sendAria: "సందేశాన్ని పంపండి",
+    langGroupAria: "చాట్‌బాట్ భాష ఎంపిక",
     inputPlaceholder: "పథకాలు లేదా ఫారమ్‌ల గురించి...",
     demoBanner:
       "UI డెమో మాత్రమే — సమాధానాలు ముందే నిర్వచించిన ప్రివ్యూలు. లైవ్ AI లేదా స్పీచ్ API కనెక్ట్ చేయబడలేదు.",
@@ -84,6 +90,10 @@ export const CHATBOT_COPY = {
     suggestedLabel: "సూచించిన ప్రశ్నలు",
     typingLabel: "CivicAssist AI టైప్ చేస్తోంది",
     demoTag: "డెమో సమాధానం",
+    errorTag: "లోపం",
+    errorMessage:
+      "క్షమించండి, ప్రస్తుతం సమాధానాన్ని సిద్ధం చేయలేకపోయాను. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    retryLabel: "మళ్ళీ ప్రయత్నించండి",
     userTag: "మీరు",
     assistantTag: "CivicAssist AI",
     suggestions: [

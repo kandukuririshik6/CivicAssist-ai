@@ -182,129 +182,16 @@ export function Icon({ name, size = 22 }) {
           <path d="M16 14.5a4.5 4.5 0 0 1 5 4.5" />
         </svg>
       );
+    case "search":
+      return (
+        <svg {...props}>
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+      );
     default:
       return null;
   }
-}
-
-export function MascotIllustration({ className = "" }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 280 280"
-      fill="none"
-      role="img"
-      aria-label="CivicAssist AI friendly assistant illustration"
-    >
-      <defs>
-        <linearGradient id="mBodyGrad" x1="65" y1="60" x2="215" y2="230" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1e3a8a" />
-          <stop offset="50%" stopColor="#2563eb" />
-          <stop offset="100%" stopColor="#6d28d9" />
-        </linearGradient>
-        <linearGradient id="mShellGrad" x1="80" y1="45" x2="200" y2="175" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#e0f2fe" />
-          <stop offset="55%" stopColor="#93c5fd" />
-          <stop offset="100%" stopColor="#c4b5fd" />
-        </linearGradient>
-        <linearGradient id="mVisorGrad" x1="86" y1="95" x2="194" y2="152" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#050b1d" />
-          <stop offset="100%" stopColor="#111d42" />
-        </linearGradient>
-        <linearGradient id="mAccentGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#22d3ee" />
-          <stop offset="100%" stopColor="#a78bfa" />
-        </linearGradient>
-        <filter id="mGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      {/* Soft ground shadow */}
-      <ellipse cx="140" cy="248" rx="64" ry="12" fill="rgba(56, 189, 248, 0.22)" />
-
-      {/* Antenna */}
-      <line x1="140" y1="56" x2="140" y2="34" stroke="#60a5fa" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="140" cy="27" r="9" fill="#22d3ee" filter="url(#mGlow)" />
-      <circle cx="137" cy="24" r="2.8" fill="#ffffff" />
-
-      {/* Left & Right Ear pods */}
-      <rect x="44" y="102" width="22" height="44" rx="11" fill="url(#mAccentGrad)" />
-      <rect x="214" y="102" width="22" height="44" rx="11" fill="url(#mAccentGrad)" />
-
-      {/* Head shell */}
-      <rect
-        x="62"
-        y="56"
-        width="156"
-        height="118"
-        rx="48"
-        fill="url(#mShellGrad)"
-        stroke="rgba(255,255,255,0.72)"
-        strokeWidth="2.5"
-      />
-
-      {/* Inner dark visor */}
-      <rect
-        x="82"
-        y="80"
-        width="116"
-        height="68"
-        rx="28"
-        fill="url(#mVisorGrad)"
-        stroke="rgba(56,189,248,0.45)"
-        strokeWidth="2"
-      />
-
-      {/* Glowing eyes */}
-      <g filter="url(#mGlow)">
-        <ellipse cx="116" cy="112" rx="10" ry="12" fill="#22d3ee" />
-        <ellipse cx="164" cy="112" rx="10" ry="12" fill="#22d3ee" />
-      </g>
-      <circle cx="119" cy="107" r="3.5" fill="#ffffff" />
-      <circle cx="167" cy="107" r="3.5" fill="#ffffff" />
-
-      {/* Friendly smile */}
-      <path
-        d="M126 132C132 139 148 139 154 132"
-        stroke="#34d399"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-
-      {/* Floating torso */}
-      <path
-        d="M90 186C90 177 97 170 106 170H174C183 170 190 177 190 186V198C190 220 172 234 140 234C108 234 90 220 90 198V186Z"
-        fill="url(#mBodyGrad)"
-        stroke="rgba(147,197,253,0.55)"
-        strokeWidth="2"
-      />
-
-      {/* Chest emblem (shield + check) */}
-      <path
-        d="M140 184L156 190V201C156 210 149 216 140 219C131 216 124 210 124 201V190L140 184Z"
-        fill="rgba(255,255,255,0.16)"
-        stroke="#67e8f9"
-        strokeWidth="2"
-      />
-      <path
-        d="M134 201.5L138 205.5L146.5 196.5"
-        stroke="#34d399"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Decorative sparkle accents */}
-      <path d="M40 58l2.5 7 7 2.5-7 2.5L40 77l-2.5-7-7-2.5 7-2.5L40 58z" fill="#fb923c" opacity="0.9" />
-      <path d="M238 66l2 5.5 5.5 2-5.5 2L238 81l-2-5.5-5.5-2 5.5-2L238 66z" fill="#22d3ee" opacity="0.9" />
-      <circle cx="242" cy="186" r="5" fill="#a78bfa" opacity="0.85" />
-    </svg>
-  );
 }
 
 export function StepIllustration({ type }) {

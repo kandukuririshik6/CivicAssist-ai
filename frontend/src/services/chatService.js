@@ -3,14 +3,45 @@ import { CHATBOT_COPY } from "../data/chatbotContent.js";
 /**
  * Modular chat service layer.
  *
- * Phase 2: Returns clearly labelled predefined demonstration responses with
- * zero external API calls and zero invented official government claims.
+ * Phase 2 / 3.1A: Returns clearly labelled predefined demonstration responses
+ * with zero external API calls and zero invented official government claims.
  *
  * Future Phase (FastAPI integration):
- * Replace `resolveDemoResponse` inside `sendAssistantMessage` with a request
- * to your backend/AI service endpoint (e.g. via `import.meta.env.VITE_API_BASE_URL`).
+ * Replace the simulated delay and `resolveDemoResponse` inside
+ * `sendAssistantMessage` with a `fetch(..., { signal })` call to your
+ * backend/AI service endpoint (e.g. via `import.meta.env.VITE_API_BASE_URL`).
  * Never place private LLM API keys in frontend code.
  */
+
+function createAbortError() {
+  if (typeof DOMException === "function") {
+    return new DOMException("Chat request cancelled.", "AbortError");
+  }
+  const error = new Error("Chat request cancelled.");
+  error.name = "AbortError";
+  return error;
+}
+
+function waitWithSignal(delayMs, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(createAbortError());
+      return;
+    }
+
+    const handleAbort = () => {
+      clearTimeout(timerId);
+      reject(createAbortError());
+    };
+
+    const timerId = setTimeout(() => {
+      signal?.removeEventListener("abort", handleAbort);
+      resolve();
+    }, delayMs);
+
+    signal?.addEventListener("abort", handleAbort, { once: true });
+  });
+}
 
 function resolveDemoResponse(message, language) {
   const copy = CHATBOT_COPY[language]?.responses || CHATBOT_COPY.en.responses;
@@ -66,10 +97,20 @@ function resolveDemoResponse(message, language) {
   return copy.fallback;
 }
 
-export async function sendAssistantMessage({ message, language = "en", suggestionId = null }) {
+export async function sendAssistantMessage({
+  message,
+  language = "en",
+  suggestionId = null,
+  signal,
+}) {
   // Brief simulated delay so the typing indicator feels responsive and natural.
+  // Respects AbortSignal so clearing chat or unmounting cancels immediately.
   const delayMs = 680 + Math.floor(Math.random() * 420);
-  await new Promise((resolve) => setTimeout(resolve, delayMs));
+  await waitWithSignal(delayMs, signal);
+
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
 
   const langCopy = CHATBOT_COPY[language]?.responses || CHATBOT_COPY.en.responses;
 

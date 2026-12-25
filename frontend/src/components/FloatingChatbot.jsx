@@ -1,66 +1,64 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import mascot3D from "../assets/civic-mascot-3d.jpg";
 import { Icon } from "../assets/brand-icons.jsx";
+import { useChat } from "../context/ChatContext.jsx";
 import { CHATBOT_COPY } from "../data/chatbotContent.js";
-import { sendAssistantMessage } from "../services/chatService.js";
 
-const STORAGE_KEY = "civicassist_chat_history_v1";
+function FloatingChatbot() {
+  const { pathname } = useLocation();
+  const isOnAssistantPage = pathname === "/assistant";
+  const {
+    chatLanguage,
+    setChatLanguage,
+    messages,
+    isTyping,
+    sendMessage: sendChatMessage,
+    retryMessage,
+    clearChat,
+  } = useChat();
 
-function loadSessionMessages() {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function FloatingChatbot({ siteLanguage = "en" }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [chatLanguage, setChatLanguage] = useState(siteLanguage);
-  const [messages, setMessages] = useState(loadSessionMessages);
   const [inputValue, setInputValue] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
   const [showGreeting, setShowGreeting] = useState(false);
   const [showMicNotice, setShowMicNotice] = useState(false);
   const [hasUnread, setHasUnread] = useState(true);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const launcherRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const restoreFocusRef = useRef(false);
   const greetingDismissedRef = useRef(false);
+  const isClosingRef = useRef(false);
+  const isOpenRef = useRef(false);
+  const dialogTitleId = useId();
+  const dialogDescId = useId();
 
   const copy = CHATBOT_COPY[chatLanguage] || CHATBOT_COPY.en;
 
-  // Sync chat language only when closed so user's in-panel choice stays preserved while open
   useEffect(() => {
-    if (!isOpen) {
-      setChatLanguage(siteLanguage);
-    }
-  }, [siteLanguage, isOpen]);
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
 
-  // Persist conversation history across page scrolling and soft reloads in the session
   useEffect(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-    } catch {
-      // Ignore storage quota errors gracefully
-    }
-  }, [messages]);
+    isClosingRef.current = isClosing;
+  }, [isClosing]);
 
-  // Occasional friendly welcome tooltip when minimized
+  // Occasional friendly welcome tooltip when minimized (suppressed on /assistant)
   useEffect(() => {
-    if (isOpen || greetingDismissedRef.current) return undefined;
+    if (isOpen || isOnAssistantPage || greetingDismissedRef.current) {
+      setShowGreeting(false);
+      return undefined;
+    }
     const timer = setTimeout(() => {
-      if (!isOpen && !greetingDismissedRef.current) {
+      if (!isOpenRef.current && !greetingDismissedRef.current) {
         setShowGreeting(true);
       }
     }, 3200);
     return () => clearTimeout(timer);
-  }, [isOpen]);
+  }, [isOpen, isOnAssistantPage]);
 
   // Scroll to newest message / typing indicator only once a conversation starts
   useEffect(() => {
@@ -69,45 +67,71 @@ function FloatingChatbot({ siteLanguage = "en" }) {
     }
   }, [messages, isTyping, isOpen]);
 
-  // Clean close animation helper
-  const closePanel = () => {
-    if (!isOpen || isClosing) return;
+  const closePanel = useCallback(() => {
+    if (!isOpenRef.current || isClosingRef.current) return;
+    isClosingRef.current = true;
+    restoreFocusRef.current = true;
     setIsClosing(true);
     setShowMicNotice(false);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     closeTimerRef.current = setTimeout(() => {
+      isClosingRef.current = false;
+      isOpenRef.current = false;
       setIsOpen(false);
       setIsClosing(false);
+      closeTimerRef.current = null;
     }, 180);
-  };
+  }, []);
 
+  // Restore focus to launcher after closing/minimizing unless a modal is active
+  useEffect(() => {
+    if (isOpen || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    if (!document.body.classList.contains("modal-open")) {
+      launcherRef.current?.focus();
+    }
+  }, [isOpen]);
+
+  // Clean up close timer on unmount
   useEffect(() => {
     return () => {
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      if (closeTimerRef.current) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
     };
   }, []);
 
-  // Focus composer & support Escape key while open
+  // Focus composer once when panel opens (unless a modal is holding focus)
   useEffect(() => {
     if (!isOpen) return undefined;
-    const focusTimer = setTimeout(() => inputRef.current?.focus(), 220);
+    const focusTimer = setTimeout(() => {
+      if (!document.body.classList.contains("modal-open")) {
+        inputRef.current?.focus();
+      }
+    }, 220);
+    return () => clearTimeout(focusTimer);
+  }, [isOpen]);
 
+  // Handle Escape key while open without interfering with page modals
+  useEffect(() => {
+    if (!isOpen) return undefined;
     const handleKey = (event) => {
-      if (event.key === "Escape") {
-        // Only handle Escape when no global modal is open
-        if (!document.body.classList.contains("modal-open")) {
-          closePanel();
-        }
+      if (event.key === "Escape" && !document.body.classList.contains("modal-open")) {
+        closePanel();
       }
     };
     window.addEventListener("keydown", handleKey);
-    return () => {
-      clearTimeout(focusTimer);
-      window.removeEventListener("keydown", handleKey);
-    };
-  });
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen, closePanel]);
 
   const openPanel = () => {
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    isClosingRef.current = false;
+    isOpenRef.current = true;
     setIsClosing(false);
     setIsOpen(true);
     setShowGreeting(false);
@@ -115,66 +139,44 @@ function FloatingChatbot({ siteLanguage = "en" }) {
   };
 
   const handleClear = () => {
-    setMessages([]);
+    clearChat();
     setShowMicNotice(false);
-    try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
   };
 
-  const sendMessage = async (text, suggestionId = null) => {
-    const trimmed = text.trim();
-    if (!trimmed || isTyping) return;
-
-    const userMsg = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      text: trimmed,
-      language: chatLanguage,
-      timestamp: new Date().toISOString(),
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue("");
-    setShowMicNotice(false);
-    setIsTyping(true);
-
-    try {
-      const reply = await sendAssistantMessage({
-        message: trimmed,
-        language: chatLanguage,
-        suggestionId,
-      });
-      setMessages((prev) => [...prev, reply]);
-    } finally {
-      setIsTyping(false);
+  const handleSend = (text, suggestionId = null) => {
+    if (isTyping) return;
+    const sent = sendChatMessage(text, suggestionId, chatLanguage);
+    if (sent) {
+      setInputValue("");
+      setShowMicNotice(false);
     }
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    sendMessage(inputValue);
+    handleSend(inputValue);
   };
 
   return (
-    <div className="chatbot-root" aria-live="polite">
+    <div className="chatbot-root">
       {isOpen ? (
         <section
           className={`chatbot-panel ${isClosing ? "is-closing" : ""}`}
           role="dialog"
           aria-modal="false"
-          aria-label={copy.brandName}
+          aria-labelledby={dialogTitleId}
+          aria-describedby={dialogDescId}
         >
           {/* Branded Header */}
           <header className="chatbot-header">
             <div className="chatbot-header-brand">
               <div className="chatbot-header-avatar">
-                <img src={mascot3D} alt="" />
+                <img src={mascot3D} alt="" loading="lazy" decoding="async" />
               </div>
               <div>
-                <div className="chatbot-header-title">{copy.brandName}</div>
+                <h2 id={dialogTitleId} className="chatbot-header-title">
+                  {copy.brandName}
+                </h2>
                 <div className="chatbot-header-status">
                   <span className="chatbot-header-dot" aria-hidden="true" />
                   {copy.statusLabel}
@@ -208,7 +210,7 @@ function FloatingChatbot({ siteLanguage = "en" }) {
 
           {/* Language & Clear Toolbar */}
           <div className="chatbot-toolbar">
-            <div className="chatbot-lang-group" role="group" aria-label="Chatbot language">
+            <div className="chatbot-lang-group" role="group" aria-label={copy.langGroupAria}>
               <button
                 type="button"
                 className={`chatbot-lang-btn ${chatLanguage === "en" ? "is-active" : ""}`}
@@ -242,13 +244,19 @@ function FloatingChatbot({ siteLanguage = "en" }) {
           </div>
 
           {/* Transparent Demo Banner */}
-          <div className="chatbot-demo-banner" role="note">
+          <div id={dialogDescId} className="chatbot-demo-banner" role="note">
             <Icon name="info" size={14} />
             <span>{copy.demoBanner}</span>
           </div>
 
-          {/* Conversation Area */}
-          <div className="chatbot-messages">
+          {/* Conversation Area (live region scoped only to messages & typing) */}
+          <div
+            className="chatbot-messages"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+            aria-atomic="false"
+          >
             <div className="chatbot-welcome-card">
               <div className="chatbot-welcome-title">{copy.welcomeTitle}</div>
               <p className="chatbot-welcome-text">{copy.welcomeText}</p>
@@ -263,7 +271,7 @@ function FloatingChatbot({ siteLanguage = "en" }) {
                     type="button"
                     className="chatbot-chip"
                     disabled={isTyping}
-                    onClick={() => sendMessage(suggestion.text, suggestion.id)}
+                    onClick={() => handleSend(suggestion.text, suggestion.id)}
                   >
                     <span>{suggestion.text}</span>
                     <span className="chatbot-chip-arrow">
@@ -284,23 +292,40 @@ function FloatingChatbot({ siteLanguage = "en" }) {
                 <div className="chat-item-meta">
                   <span>{msg.role === "user" ? copy.userTag : copy.assistantTag}</span>
                   {msg.isDemo && <span className="chat-demo-pill">{copy.demoTag}</span>}
+                  {msg.isError && <span className="chat-error-pill">{copy.errorTag}</span>}
                 </div>
-                <div
-                  className={
-                    msg.role === "user" ? "chat-bubble-user" : "chat-bubble-assistant"
-                  }
-                >
-                  {msg.text}
-                </div>
+
+                {msg.isError ? (
+                  <div className="chat-bubble-error" role="alert">
+                    <p>{msg.text}</p>
+                    <button
+                      type="button"
+                      className="chat-retry-btn"
+                      disabled={isTyping}
+                      onClick={() => retryMessage(msg)}
+                    >
+                      {copy.retryLabel}
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={
+                      msg.role === "user" ? "chat-bubble-user" : "chat-bubble-assistant"
+                    }
+                  >
+                    {msg.text}
+                  </div>
+                )}
               </div>
             ))}
 
             {isTyping && (
-              <div className="chat-item chat-item-assistant" aria-label={copy.typingLabel}>
-                <div className="chat-item-meta">
+              <div className="chat-item chat-item-assistant" role="status">
+                <span className="sr-only">{copy.typingLabel}</span>
+                <div className="chat-item-meta" aria-hidden="true">
                   <span>{copy.assistantTag}</span>
                 </div>
-                <div className="typing-bubble">
+                <div className="typing-bubble" aria-hidden="true">
                   <span className="typing-dot" />
                   <span className="typing-dot" />
                   <span className="typing-dot" />
@@ -390,16 +415,19 @@ function FloatingChatbot({ siteLanguage = "en" }) {
           )}
 
           <button
+            ref={launcherRef}
             type="button"
             className="chatbot-launcher"
             onClick={openPanel}
             aria-label={copy.launcherAria}
             title={copy.brandName}
           >
-            <div className="chatbot-launcher-inner">
+            <div className="chatbot-launcher-inner" aria-hidden="true">
               <img
                 src={mascot3D}
-                alt="CivicAssist AI robot assistant"
+                alt=""
+                loading="lazy"
+                decoding="async"
                 className="chatbot-launcher-img"
               />
             </div>

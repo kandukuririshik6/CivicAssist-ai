@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import mascot3D from "../assets/civic-mascot-3d.jpg";
 import { Icon } from "../assets/brand-icons.jsx";
 
@@ -46,29 +47,23 @@ function HeroSection({ copy }) {
           <p className="hero-description">{copy.hero.description}</p>
 
           <div className="hero-ctas">
-            <a href="#schemes" className="btn btn-primary">
+            <Link to="/schemes" className="btn btn-primary">
               {copy.hero.primaryCta}
               <Icon name="arrowRight" size={18} />
-            </a>
-            <a href="#assistant" className="btn btn-ghost-light">
+            </Link>
+            <Link to="/assistant" className="btn btn-ghost-light">
               <Icon name="sparkles" size={18} />
               {copy.hero.secondaryCta}
-            </a>
+            </Link>
           </div>
 
           <div className="hero-meta-strip">
-            <div className="hero-meta-item">
-              <strong>EN + తెలుగు</strong>
-              <span>{copy.hero.highlights[0]}</span>
-            </div>
-            <div className="hero-meta-item">
-              <strong>Voice &amp; Text</strong>
-              <span>{copy.hero.highlights[1]}</span>
-            </div>
-            <div className="hero-meta-item">
-              <strong>Source-First</strong>
-              <span>{copy.hero.highlights[2]}</span>
-            </div>
+            {copy.hero.metrics.map((metric) => (
+              <div className="hero-meta-item" key={metric.label}>
+                <strong>{metric.title}</strong>
+                <span>{metric.label}</span>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -81,8 +76,9 @@ function HeroSection({ copy }) {
             <div className="hero-mascot-window">
               <img
                 src={mascot3D}
-                alt="CivicAssist AI 3D assistant companion mascot"
+                alt={copy.hero.mascotAlt}
                 className="hero-mascot-img"
+                decoding="async"
               />
               <span className="hero-mascot-tag">
                 <span className="live-dot" aria-hidden="true" />

@@ -4,11 +4,8 @@
   --bg-lavender: #f6f3ff;
   --bg-lavender-strong: #ede9fe;
   --bg-ice: #f1f6ff;
-  --bg-peach: #fff6f0;
-  --bg-coral-soft: #fff1f2;
   --bg-mint: #f0fdf8;
   --bg-ink: #0c1024;
-  --bg-ink-elevated: #141a36;
 
   /* Brand & Accent Colors */
   --blue-600: #1d4ed8;
@@ -20,12 +17,9 @@
   --cyan-600: #0891b2;
   --cyan-500: #06b6d4;
   --cyan-400: #22d3ee;
-  --coral-500: #fb7185;
   --peach-500: #f97316;
-  --peach-400: #fb923c;
   --emerald-600: #059669;
   --emerald-500: #10b981;
-  --emerald-400: #34d399;
 
   /* Ink & Neutrals */
   --ink-950: #0b0f22;
@@ -36,34 +30,26 @@
   --ink-400: #8d9ab5;
   --line-light: #e5e8f2;
   --line-lavender: #dfd8fa;
-  --line-dark: rgba(255, 255, 255, 0.14);
 
   /* Gradients */
   --grad-headline: linear-gradient(120deg, #2563eb 0%, #7c3aed 48%, #06b6d4 100%);
   --grad-cta: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-  --grad-accent-warm: linear-gradient(135deg, #fb923c 0%, #fb7185 100%);
-  --grad-accent-cool: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-  --grad-accent-violet: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
-  --grad-border: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(124, 58, 237, 0.35), rgba(6, 182, 212, 0.35));
 
   /* Typography */
   --font-display: "Space Grotesk", "Plus Jakarta Sans", "Noto Sans Telugu", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Telugu", "Segoe UI", system-ui, -apple-system, sans-serif;
 
-  /* Disciplined Geometry (not bubbly everywhere) */
+  /* Disciplined Geometry */
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 20px;
   --radius-xl: 24px;
-  --radius-pill: 999px;
 
   /* Soft Layered Studio Shadows */
   --shadow-xs: 0 1px 2px rgba(11, 15, 34, 0.04);
   --shadow-sm: 0 6px 20px rgba(18, 24, 51, 0.055);
   --shadow-md: 0 16px 40px rgba(18, 24, 51, 0.08);
-  --shadow-lg: 0 28px 70px rgba(37, 99, 235, 0.14);
-  --shadow-dark: 0 30px 70px rgba(6, 8, 20, 0.45);
   --shadow-cta: 0 14px 32px rgba(37, 99, 235, 0.28);
 
   /* Layout */

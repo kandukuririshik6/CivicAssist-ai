@@ -21,7 +21,7 @@ function TrustSection({ copy }) {
               <div>
                 <span className="trust-badge-row">
                   <Icon name="shield" size={18} />
-                  {copy.trust.pillars[4]?.title || "Privacy-Conscious Design"}
+                  {copy.trust.pillars[4].title}
                 </span>
                 <h3>{copy.trust.disclaimerTitle}</h3>
                 <p>{copy.trust.disclaimerText}</p>
